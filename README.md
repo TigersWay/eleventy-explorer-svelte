@@ -29,7 +29,15 @@ If you like it, if you read all this, if you found a bug, please leave me a comm
 - ![tailwindcss](https://img.shields.io/github/package-json/dependency-version/tigersway/eleventy-explorer-svelte/dev/tailwindcss)
 - ![@octokit/core](https://img.shields.io/github/package-json/dependency-version/tigersway/eleventy-explorer-svelte/dev/@octokit/core)
 
+## Exclusions
+
+Since v2.4.0, Eleventy Explorer keeps an `exclude` list for repositories that carry the `eleventy` or `11ty` topic but have nothing to do with Eleventy. If you come across one in the catalog, please open an issue to let me know. The same goes if your own repo was excluded by mistake.
+
 ## CHANGELOG
+
+- **v2.4.0** 2026-12-16
+  - add topic "buildawesome"
+  - add excluded-repos
 
 - **v2.3.3** 2026-09-20
   - Add /static/data/repos.json to .gitignore

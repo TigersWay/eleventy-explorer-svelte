@@ -10,6 +10,8 @@ import { paginateGraphQL } from '@octokit/plugin-paginate-graphql';
 import pAll from 'p-all';
 import { green, red, yellow } from 'yoctocolors';
 
+import excluded from './excluded-repos.js';
+
 if (!process.env.GH_ACCESS_TOKEN) {
   console.error(red('Missing GH_ACCESS_TOKEN : add it to your .env and/or to tour workflow secrets.'));
   process.exit(1);
@@ -120,7 +122,9 @@ const getAllRepos = async () => {
       // v2.2.0
       () => getRepos('eleventy-website OR 11ty-website NOT eleventy NOT 11ty in:topics sort:updated'),
       () => getRepos('eleventy-plugin OR 11ty-plugin NOT eleventy NOT 11ty in:topics sort:updated'),
-      () => getRepos('eleventy-template OR 11ty-template OR eleventy-starter OR 11ty-starter NOT eleventy NOT 11ty in:topics sort:updated')
+      () => getRepos('eleventy-template OR 11ty-template OR eleventy-starter OR 11ty-starter NOT eleventy NOT 11ty in:topics sort:updated'),
+      // v2.4.0
+      () => getRepos('buildawesome NOT eleventy NOT 11ty in:topics sort:updated')
     ],
     // { concurrency: 1 } // It seems impossible to run them simultaneously on Netlify! The famous "second rate limit".
     // { concurrency: 3 } // What about Cloudflare? It's working!! Going from +5mn to -2mn
@@ -140,6 +144,13 @@ const getAllRepos = async () => {
   }, {});
   const duplicates = repos.filter((e) => lookup[e.nameWithOwner]);
   if (duplicates.length) console.log(yellow(`--- ${duplicates.length / 2} duplicates.`));
+
+  const found = new Set(repos.map((r) => r.nameWithOwner.toLowerCase()));
+  for (const name of excluded) if (!found.has(name)) console.log(yellow(`  ⚠ excluded but not found: ${name}`));
+
+  const before = repos.length;
+  repos = repos.filter((r) => !excluded.has(r.nameWithOwner.toLowerCase()));
+  console.log(yellow(`--- ${before - repos.length} excluded repos.`));
 
   // And now: cleaning, flattening & sorting all these repositories
   repos = [...new Map(repos.map((repo) => [repo.nameWithOwner, repo])).values()];
